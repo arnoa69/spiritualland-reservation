@@ -62,12 +62,25 @@
         margin-bottom: 30px;
     }
 
+    .date-selection-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: start;
+    }
+
     .compact-calendar {
-        max-width: 400px;
-        margin: 0 auto;
+        max-width: 100%;
         background: var(--primary-cream);
         padding: 20px;
         border-radius: 20px;
+        border: 3px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .compact-calendar.error {
+        border-color: #f44336;
+        box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.2);
     }
 
     .calendar-header {
@@ -153,36 +166,58 @@
     }
 
     .calendar-legend {
-        margin-top: 20px;
-        padding-top: 20px;
-        border-top: 2px solid var(--primary-beige);
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
     }
 
     .calendar-legend h4 {
-        font-size: 0.95em;
+        font-size: 1.1em;
         color: var(--text-dark);
-        margin-bottom: 10px;
+        margin-bottom: 20px;
+        font-weight: 600;
+        text-align: center;
     }
 
     .date-display {
-        background: white;
-        padding: 12px;
-        border-radius: 12px;
-        margin-bottom: 8px;
+        background: linear-gradient(135deg, var(--primary-sage) 0%, var(--primary-terracotta) 100%);
+        padding: 18px 20px;
+        border-radius: 15px;
+        margin-bottom: 15px;
         display: flex;
-        justify-content: space-between;
+        flex-direction: column;
         align-items: center;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
     }
 
     .date-display .label {
-        font-size: 0.85em;
-        color: var(--text-dark);
-        opacity: 0.7;
+        font-size: 0.9em;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 8px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .date-display .value {
+        font-weight: 700;
+        color: white;
+        font-size: 1.3em;
+        text-align: center;
+    }
+
+    .date-error-message {
+        color: #f44336;
+        font-size: 0.9em;
+        margin-top: 10px;
+        text-align: center;
+        display: none;
         font-weight: 600;
-        color: var(--text-dark);
+    }
+
+    .date-error-message.show {
+        display: block;
     }
 
     .selection-section {
@@ -447,14 +482,19 @@
         .compact-calendar {
             padding: 15px;
         }
+
+        .date-selection-container {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .date-display .value {
+            font-size: 1.1em;
+        }
     }
 </style>
 
 <div class="retreat-booking-container">
-    <div class="language-switcher">
-        <button class="lang-btn" data-lang="de">DE</button>
-        <button class="lang-btn" data-lang="en">EN</button>
-    </div>
 
     <div class="booking-header">
         <h1 data-i18n="title">Reservation Request</h1>
@@ -490,30 +530,35 @@
                 <strong data-i18n="yourSelection">Your Selection:</strong>
                 <div id="ybSelectionText"></div>
             </div>
+
+            <div class="field-error" id="ybAccommodationError" data-i18n="errorAccommodation" style="display: none; color: #f44336; font-size: 0.85em; margin-top: 10px; text-align: center;">Please select at least one accommodation type</div>
         </div>
 
         <!-- Step 2: Date Selection -->
-        <div class="booking-section">
+        <div class="booking-section" id="ybDateSection">
             <h3 class="section-title" data-i18n="selectDates">Select Your Dates</h3>
             
-            <div class="compact-calendar">
-                <div class="calendar-header">
-                    <button type="button" class="calendar-nav" id="ybPrevMonth">&#10094;</button>
-                    <div class="calendar-month" id="ybMonthDisplay"></div>
-                    <button type="button" class="calendar-nav" id="ybNextMonth">&#10095;</button>
+            <div class="date-selection-container">
+                <div class="compact-calendar" id="ybCalendarContainer">
+                    <div class="calendar-header">
+                        <button type="button" class="calendar-nav" id="ybPrevMonth">&#10094;</button>
+                        <div class="calendar-month" id="ybMonthDisplay"></div>
+                        <button type="button" class="calendar-nav" id="ybNextMonth">&#10095;</button>
+                    </div>
+                    <div class="calendar-grid" id="ybCalendarGrid"></div>
                 </div>
-                <div class="calendar-grid" id="ybCalendarGrid"></div>
-            </div>
 
-            <div class="calendar-legend">
-                <h4 data-i18n="selectedDates">Selected Dates</h4>
-                <div class="date-display">
-                    <span class="label" data-i18n="checkIn">Check-In:</span>
-                    <span class="value" id="ybCheckInDisplay">-</span>
-                </div>
-                <div class="date-display">
-                    <span class="label" data-i18n="checkOut">Check-Out:</span>
-                    <span class="value" id="ybCheckOutDisplay">-</span>
+                <div class="calendar-legend">
+                    <h4 data-i18n="selectedDates">Selected Dates</h4>
+                    <div class="date-display">
+                        <span class="label" data-i18n="checkIn">Check-In:</span>
+                        <span class="value" id="ybCheckInDisplay">-</span>
+                    </div>
+                    <div class="date-display">
+                        <span class="label" data-i18n="checkOut">Check-Out:</span>
+                        <span class="value" id="ybCheckOutDisplay">-</span>
+                    </div>
+                    <div class="date-error-message" id="ybDateError" data-i18n="errorDate">Please select both check-in and check-out dates</div>
                 </div>
             </div>
         </div>
@@ -523,7 +568,7 @@
             <form id="ybBookingForm" class="form-section">
                 <h3 class="section-title" data-i18n="yourDetails">Your Contact Details</h3>
 
-                <input type="hidden" id="ybAccommodationTypes" name="accommodationTypes">
+                <input type="hidden" id="ybAccommodationTypes" name="accommodationType">
                 <input type="hidden" id="ybCheckIn" name="checkIn">
                 <input type="hidden" id="ybCheckOut" name="checkOut">
 
@@ -591,31 +636,6 @@
     var GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/BEREITSTELLUNGS_ID_EINFUEGEN/exec';
     
     var translations = {
-        de: {
-            title: "Reservierungsanfrage",
-            subtitle: "Wir kontaktieren Sie in Kürze",
-            selectedDates: "Ausgewählte Daten",
-            checkIn: "Anreise:",
-            checkOut: "Abreise:",
-            selectAccommodation: "Unterkunft wählen (Mehrfachauswahl möglich)",
-            selectDates: "Wählen Sie Ihre Daten",
-            cottage: "Cottage",
-            room: "Zimmer",
-            treehouse: "Baumhaus",
-            yourSelection: "Ihre Auswahl:",
-            yourDetails: "Ihre Kontaktdaten",
-            fullName: "Vollständiger Name *",
-            email: "E-Mail Adresse *",
-            phone: "Telefonnummer *",
-            guests: "Anzahl der Gäste",
-            specialRequests: "Besondere Wünsche / Fragen",
-            submitBooking: "Anfrage senden",
-            successMessage: "✨ Anfrage erfolgreich gesendet! Wir melden uns in Kürze bei Ihnen.",
-            errorMessage: "❌ Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.",
-            errorFullName: "Bitte geben Sie Ihren vollständigen Namen ein",
-            errorEmail: "Bitte geben Sie eine gültige E-Mail-Adresse ein",
-            errorPhone: "Bitte geben Sie Ihre Telefonnummer ein"
-        },
         en: {
             title: "Reservation Request",
             subtitle: "We'll contact you shortly",
@@ -639,17 +659,17 @@
             errorMessage: "❌ Something went wrong. Please try again.",
             errorFullName: "Please enter your full name",
             errorEmail: "Please enter a valid email address",
-            errorPhone: "Please enter your phone number"
+            errorPhone: "Please enter your phone number",
+            errorAccommodation: "Please select at least one accommodation type",
+            errorDate: "Please select both check-in and check-out dates"
         }
     };
 
     var monthNames = {
-        de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
         en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
     };
 
     var dayNames = {
-        de: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
         en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
     };
 
@@ -658,13 +678,10 @@
     var checkInDate = null;
     var checkOutDate = null;
     var calendarMonth = new Date();
+    var isInitialized = false;
 
     function detectLanguage() {
-        var browserLang = navigator.language;
-        if (!browserLang) {
-            browserLang = navigator.userLanguage;
-        }
-        currentLanguage = browserLang.toLowerCase().indexOf('de') !== -1 ? 'de' : 'en';
+        currentLanguage = 'en';
         applyLanguage();
     }
 
@@ -674,15 +691,6 @@
             var key = elements[i].getAttribute('data-i18n');
             if (translations[currentLanguage][key]) {
                 elements[i].textContent = translations[currentLanguage][key];
-            }
-        }
-
-        var langBtns = document.querySelectorAll('.lang-btn');
-        for (var j = 0; j < langBtns.length; j++) {
-            if (langBtns[j].getAttribute('data-lang') === currentLanguage) {
-                langBtns[j].classList.add('active');
-            } else {
-                langBtns[j].classList.remove('active');
             }
         }
 
@@ -763,15 +771,6 @@
     }
 
     function setupEventListeners() {
-        var langBtns = document.querySelectorAll('.lang-btn');
-        for (var i = 0; i < langBtns.length; i++) {
-            langBtns[i].addEventListener('click', function() {
-                currentLanguage = this.getAttribute('data-lang');
-                applyLanguage();
-                saveToLocalStorage();
-            });
-        }
-
         var checkboxes = document.querySelectorAll('.accommodation-option input[type="checkbox"]');
         for (var j = 0; j < checkboxes.length; j++) {
             checkboxes[j].addEventListener('change', function() {
@@ -794,6 +793,11 @@
                 updateSelectionSummary();
                 updateUI();
                 saveToLocalStorage();
+
+                // Clear accommodation error when at least one is selected
+                if (selectedAccommodations.length > 0) {
+                    document.getElementById('ybAccommodationError').style.display = 'none';
+                }
             });
         }
 
@@ -833,6 +837,12 @@
         });
 
         document.getElementById('ybPhone').addEventListener('input', function() {
+            // Filter out invalid characters in real-time
+            var filteredValue = this.value.replace(/[^0-9\s\+\-\(\)\.]/g, '');
+            if (filteredValue !== this.value) {
+                this.value = filteredValue;
+            }
+
             if (validatePhone(this.value.trim())) {
                 this.classList.remove('invalid');
                 document.getElementById('ybPhoneError').classList.remove('show');
@@ -971,6 +981,9 @@
             if (checkOutDate) {
                 document.getElementById('ybCheckIn').value = formatDateISO(checkInDate);
                 document.getElementById('ybCheckOut').value = formatDateISO(checkOutDate);
+                // Clear date error when both dates are selected
+                document.getElementById('ybDateError').classList.remove('show');
+                document.getElementById('ybCalendarContainer').classList.remove('error');
             }
         }
         
@@ -985,10 +998,75 @@
     }
 
     function validatePhone(phone) {
-        // Remove spaces, dashes, and parentheses for validation
+        // Allow only digits, spaces, plus, dashes, parentheses, and dots
+        var allowedChars = /^[0-9\s\+\-\(\)\.]+$/;
+        if (!allowedChars.test(phone)) {
+            return false;
+        }
+
+        // Remove spaces, dashes, parentheses, and dots for digit count
         var cleanPhone = phone.replace(/[\s\-\(\)\.]/g, '');
         // Must have at least 6 digits (allowing for international formats)
+        // Must start with + or digit
         return cleanPhone.length >= 6 && /^[\+]?[0-9]+$/.test(cleanPhone);
+    }
+
+    function normalizePhone(phone) {
+        // Normalize phone number: remove all spaces, dashes, parentheses, and dots
+        // Keep only digits and plus sign at the beginning
+        var normalized = phone.trim();
+        // Remove all formatting characters
+        normalized = normalized.replace(/[\s\-\(\)\.]/g, '');
+        // Ensure proper format: if it starts with a country code without +, add it
+        // Otherwise return as is (with + if present)
+        return normalized;
+    }
+
+    function calculateNumberOfNights(checkInDate, checkOutDate) {
+        if (!checkInDate || !checkOutDate) {
+            return 0;
+        }
+        // Calculate difference in milliseconds
+        var timeDiff = checkOutDate.getTime() - checkInDate.getTime();
+        // Convert to days (milliseconds to days)
+        var daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+        // Return the number of nights (days - 1, or 0 if negative/invalid)
+        return Math.max(0, daysDiff);
+    }
+
+    function clearForm() {
+        // Clear all form input fields
+        document.getElementById('ybFullName').value = '';
+        document.getElementById('ybEmail').value = '';
+        document.getElementById('ybPhone').value = '';
+        document.getElementById('ybGuests').value = '';
+        document.getElementById('ybSpecialRequests').value = '';
+        
+        // Clear accommodation selections
+        selectedAccommodations = [];
+        var checkboxes = document.querySelectorAll('.accommodation-option input[type="checkbox"]');
+        for (var i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = false;
+            checkboxes[i].parentElement.classList.remove('selected');
+        }
+        updateSelectionSummary();
+        
+        // Clear dates
+        checkInDate = null;
+        checkOutDate = null;
+        document.getElementById('ybCheckIn').value = '';
+        document.getElementById('ybCheckOut').value = '';
+        document.getElementById('ybCheckInDisplay').textContent = '-';
+        document.getElementById('ybCheckOutDisplay').textContent = '-';
+        
+        // Clear hidden accommodation field
+        document.getElementById('ybAccommodationTypes').value = '';
+        
+        // Re-render calendar
+        renderCalendar();
+        
+        // Clear validation errors
+        clearValidationErrors();
     }
 
     function clearValidationErrors() {
@@ -1000,6 +1078,11 @@
         for (var j = 0; j < errors.length; j++) {
             errors[j].classList.remove('show');
         }
+        // Clear accommodation error
+        document.getElementById('ybAccommodationError').style.display = 'none';
+        // Clear date error
+        document.getElementById('ybDateError').classList.remove('show');
+        document.getElementById('ybCalendarContainer').classList.remove('error');
     }
 
     function showFieldError(fieldId, errorId) {
@@ -1012,6 +1095,19 @@
     function validateForm() {
         clearValidationErrors();
         var isValid = true;
+
+        // Validate Accommodation Selection
+        if (selectedAccommodations.length === 0) {
+            document.getElementById('ybAccommodationError').style.display = 'block';
+            isValid = false;
+        }
+
+        // Validate Dates
+        if (!checkInDate || !checkOutDate) {
+            document.getElementById('ybDateError').classList.add('show');
+            document.getElementById('ybCalendarContainer').classList.add('error');
+            isValid = false;
+        }
 
         // Validate Full Name
         var fullName = document.getElementById('ybFullName').value.trim();
@@ -1042,11 +1138,19 @@
         
         // Validate form before submission
         if (!validateForm()) {
-            // Scroll to first invalid field
-            var firstInvalid = document.querySelector('#ybBookingForm input.invalid');
-            if (firstInvalid) {
-                firstInvalid.focus();
-                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // If date validation failed, scroll to calendar
+            if (!checkInDate || !checkOutDate) {
+                var calendarSection = document.getElementById('ybDateSection');
+                if (calendarSection) {
+                    calendarSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            } else {
+                // Scroll to first invalid field
+                var firstInvalid = document.querySelector('#ybBookingForm input.invalid');
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
             }
             return;
         }
@@ -1054,13 +1158,26 @@
         var submitBtn = e.target.querySelector('.submit-button');
         var originalText = submitBtn.textContent;
         submitBtn.disabled = true;
-        submitBtn.innerHTML = currentLanguage === 'de' ? 'Wird gesendet... <span class="spinner"></span>' : 'Sending... <span class="spinner"></span>';
+        submitBtn.innerHTML = 'Sending... <span class="spinner"></span>';
         
         var formData = new FormData(e.target);
         var data = {};
         formData.forEach(function(value, key) {
-            data[key] = value;
+            // Normalize phone number before sending
+            if (key === 'phone') {
+                data[key] = normalizePhone(value);
+            } else {
+                data[key] = value;
+            }
         });
+        
+        // Calculate number of nights
+        if (checkInDate && checkOutDate) {
+            data.numberOfNights = calculateNumberOfNights(checkInDate, checkOutDate);
+        } else {
+            data.numberOfNights = 0;
+        }
+        
         data.timestamp = new Date().toISOString();
         data.language = currentLanguage;
         data.notificationEmails = 'example@example.com';
@@ -1073,11 +1190,16 @@
             },
             body: JSON.stringify(data)
         }).then(function() {
+            // Clear form immediately after successful submission
+            clearForm();
+            
+            // Remove from localStorage only after successful submission
+            localStorage.removeItem('spiritualland-booking');
+            
             document.getElementById('ybSuccessMessage').classList.add('show');
             document.getElementById('ybErrorMessage').classList.remove('show');
             
             setTimeout(function() {
-                localStorage.removeItem('spiritualland-booking');
                 location.reload();
             }, 3000);
         }).catch(function(error) {
@@ -1091,27 +1213,72 @@
 
     function formatDate(date) {
         var options = { day: 'numeric', month: 'short', year: 'numeric' };
-        return date.toLocaleDateString(currentLanguage === 'de' ? 'de-DE' : 'en-US', options);
+        return date.toLocaleDateString('en-US', options);
     }
 
     function formatDateISO(date) {
         return date.toISOString().split('T')[0];
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            detectLanguage();
-            loadFromLocalStorage();
-            renderCalendar();
-            setupEventListeners();
-            updateUI();
-        });
-    } else {
+    function checkElementsReady() {
+        // Check if all required elements exist
+        var requiredElements = [
+            'ybCalendarGrid',
+            'ybMonthDisplay',
+            'ybPrevMonth',
+            'ybNextMonth',
+            'ybCheckInDisplay',
+            'ybCheckOutDisplay',
+            'ybBookingForm'
+        ];
+        
+        for (var i = 0; i < requiredElements.length; i++) {
+            if (!document.getElementById(requiredElements[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function initializeForm() {
+        // Prevent multiple initializations
+        if (isInitialized) {
+            return;
+        }
+        
+        if (!checkElementsReady()) {
+            // Retry after a short delay if elements are not ready yet
+            setTimeout(initializeForm, 100);
+            return;
+        }
+        
+        isInitialized = true;
         detectLanguage();
         loadFromLocalStorage();
         renderCalendar();
         setupEventListeners();
         updateUI();
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeForm);
+    } else {
+        // DOM already loaded, but wait a bit for Elementor/WordPress
+        setTimeout(initializeForm, 50);
+    }
+
+    // Also try on window load as fallback
+    window.addEventListener('load', function() {
+        if (!checkElementsReady()) {
+            setTimeout(initializeForm, 100);
+        }
+    });
+
+    // Also listen for Elementor's ready event if available
+    if (typeof jQuery !== 'undefined') {
+        jQuery(document).on('elementor/popup/show', initializeForm);
+        jQuery(document).ready(initializeForm);
     }
 })();
 /* ]]> */
